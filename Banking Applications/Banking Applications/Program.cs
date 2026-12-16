@@ -1,4 +1,4 @@
-﻿namespace Banking_Applications
+﻿namespace Bank_ATM_System
 {
     internal class Program
     {
