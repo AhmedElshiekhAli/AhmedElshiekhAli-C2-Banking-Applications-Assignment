@@ -1,3 +1,8 @@
 <Solution>
-  <Project Path="Banking Applications/Banking Applications.csproj" />
+  <Folder Name="/Solution Items/">
+    <File Path="../.gitignore" />
+    <File Path="../README.md" />
+  </Folder>
+  <Project Path="Banking Applications/Bank ATM System.csproj" />
+  <Project Path="Smart Loan Management System/Smart Loan Management System.csproj" />
 </Solution>
