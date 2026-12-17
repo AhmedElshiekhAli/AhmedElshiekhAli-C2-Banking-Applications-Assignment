@@ -1,7 +1,13 @@
-﻿namespace Bank_ATM_System
+﻿using System.Net.NetworkInformation;
+
+namespace Bank_ATM_System
 {
     internal class Program
     {
+        static bool IsDigit(string? S)
+        {
+            return !String.IsNullOrWhiteSpace(S) && S.All(char.IsDigit);
+        }
         static void Main(string[] args)
         {
             // 1.1 Customer Authentication
@@ -11,7 +17,7 @@
 
                 string? PIN = Console.ReadLine();
                 bool Auth = true;
-                bool isDigit = !String.IsNullOrWhiteSpace(PIN) && PIN.All(char.IsDigit);
+                bool isDigit = IsDigit(PIN);
                 if (!isDigit || PIN?.Length != 4)
                 {
                     Auth = false;
@@ -39,7 +45,55 @@
                     return;
                 }
             }
-            Console.WriteLine("Correct Password");
+            //1.2 ATM Services
+            decimal initialMoney = 15_000m;
+            while (true)
+            {
+                int numberServes = 0;
+                bool check = true;
+                while (true)
+                {
+                    if (check)
+                    {
+                        Console.WriteLine("Enter: Check Balance = 1, Withdraw Cash = 2,Deposit Cash = 3,Exit = 4");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Invalid choice. Please enter 1, 2, 3, or 4.");
+
+                    }
+                    Console.Write("Enter Vaild Choice: ");
+                    string? choseServes = Console.ReadLine();
+                    if (IsDigit(choseServes) && choseServes?.Length == 1)
+                    {
+                        numberServes = int.Parse(choseServes);
+                        if (numberServes >= 1 && numberServes <= 4)
+                        {
+                            break;
+                        }
+                    }
+                    check = false;
+                }
+                if (numberServes == 4)
+                {
+                    Console.WriteLine("Thank you for using the ATM. Goodbye!");
+                    break;
+                }
+                switch (numberServes)
+                {
+                    case 1:
+                        Console.WriteLine($"Current Balance: {initialMoney} EGP");
+                        break;
+                    case 2:
+
+                        break;
+                    case 3:
+
+                        break;
+                }
+
+            }
+            
         }
     }
 }
