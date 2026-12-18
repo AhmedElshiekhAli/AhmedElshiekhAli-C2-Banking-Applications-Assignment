@@ -46,14 +46,15 @@ namespace Bank_ATM_System
                 }
             }
             //1.2 ATM Services
-            decimal initialMoney = 15_000m;
+            decimal initialMoney = 15000m;
+            decimal currentMoney = initialMoney;
             int numberServes = 0;
             decimal TodayWithdraw = 0m;
             int notes200 = 20;
             int notes100 = 30;
-            decimal mxTodayDeposit = 20000m;
+            decimal mxTodayDeposit = 1000m;
             decimal TodayDeposit = 0m;
-            decimal mnWithdraw = 100m, mxtodaywithdraw = 10000m, mxWithdraw = 5000m;
+            decimal mnWithdraw = 100m, mxtodaywithdraw = 6000m, mxWithdraw = 5000m;
             while (true)
             {
                 bool check = true;
@@ -84,6 +85,12 @@ namespace Bank_ATM_System
                 if (numberServes == 4)
                 {
                     Console.WriteLine("Thank you for using the ATM. Goodbye!");
+                    Console.WriteLine("===== SESSION SUMMARY =====");
+                    Console.WriteLine($"Opening balance : {currentMoney:N2} EGP");
+                    Console.WriteLine($"Total withdrawn : {TodayWithdraw:N2} EGP");
+                    Console.WriteLine($"Total deposited : {TodayDeposit:N2} EGP");
+                    Console.WriteLine($"Final balance   : {initialMoney:N2} EGP");
+                    Console.WriteLine((initialMoney>currentMoney)? "Balance status : Increased": "Balance status: Decreased");
                     break;
                 }
                 switch (numberServes)
@@ -125,7 +132,7 @@ namespace Bank_ATM_System
                                 }
                                 if (withdrawMoney > initialMoney)
                                 {
-                                    Console.WriteLine("Rejected: Insufficient balance.");
+                                    Console.WriteLine("Rejected: not enough balance.");
                                     break;
                                 }
                                 int want200 = (int)(withdrawMoney / 200m);
@@ -136,7 +143,7 @@ namespace Bank_ATM_System
 
                                 if (want100 > notes100)
                                 {
-                                    Console.WriteLine("Rejected: ATM cannot dispense the exact amount with available banknotes.");
+                                    Console.WriteLine($"Rejected: ATM cannot dispense the exact amount with available banknotes. only {notes100*100} EGP is left in the ATM. Balance: {initialMoney}");
                                     break;
                                 }
                                 initialMoney -= withdrawMoney;
@@ -158,11 +165,13 @@ namespace Bank_ATM_System
                         //1.4 Cash Deposit
                         Console.Write("How many notes do you want to deposit? ");
                         string? deposit=Console.ReadLine();
+                        bool checmxtoday = true;
                         if(IsDigit(deposit)&&int.TryParse(deposit,out int number)&&number>0)
                         {
                             int cashDeposit200 = 0;
                             int cashDeposit100 = 0;
                             int rejectedNotes = 0;
+                            int countNumberDisposit = 0;
                             for (int i = 1; i <= number; i++)
                             {
                                 Console.Write($"Enter note {i} value(100 or 200):");
@@ -177,17 +186,22 @@ namespace Bank_ATM_System
                                 decimal currentmount = (cashDeposit200 * 200m) + (cashDeposit100 * 100m);
                                 if (TodayDeposit + currentmount + valuenotesnumber > mxTodayDeposit)
                                 {
-                                    Console.WriteLine("Rejected: Deposit limit of 20,000 EGP exceeded.");
+                                    checmxtoday = false;
                                     break;
                                 }
                                 if (valuenotesnumber == 200) cashDeposit200++;
                                 else cashDeposit100++;
+                                countNumberDisposit++;
                             }
                             TodayDeposit += cashDeposit200 * 200 + cashDeposit100 * 100;
                             initialMoney += TodayDeposit;
                             notes200 += cashDeposit200;
                             notes100+= cashDeposit100;
-                            Console.WriteLine($"Deposit successful: {TodayDeposit} EGP ({cashDeposit200} x 200, {cashDeposit100} x 100) | Rejected notes: {rejectedNotes}");
+                            if (checmxtoday == false)
+                            {
+                                Console.WriteLine($"{countNumberDisposit} are accepted, then the ATM stops. Deposit {TodayDeposit},balance: {initialMoney}");
+                            }
+                            Console.WriteLine($"Deposit successful: {TodayDeposit} EGP ({cashDeposit200} x 200, {cashDeposit100} x 100) | Rejected notes: {rejectedNotes},balance: {initialMoney}");
                         }
                         else
                         {
