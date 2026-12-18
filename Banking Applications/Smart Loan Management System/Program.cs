@@ -47,6 +47,57 @@ namespace Smart_Loan_Management_System
             Console.Write("Annual interest rate: ");
             string? annualInterestRate = Console.ReadLine();
             decimal.TryParse(annualInterestRate, out decimal annualInterest_Rate);
+            //validation
+            if (nationalId?.Length != 14 || !nationalId.All(char.IsDigit))
+            {
+                Console.WriteLine("Error: National identification number must contain exactly 14 digits.");
+                return;
+            }
+            if(Application<dateOfBirthDateOnly)
+            {
+                Console.WriteLine("Error: Date of birth cannot be in the future.");
+                return;
+            }
+            if(Employmentstart_date> Application)
+            {
+                Console.WriteLine("Error: Employment start date cannot be in the future.");
+                return;
+            }
+            if(Employmentstart_date< dateOfBirthDateOnly)
+            {
+                Console.WriteLine("Error: Employment start date cannot be earlier than the date of birth.");
+                return;
+            }
+            if (MonthlyNet_Income <= 0)
+            {
+                Console.WriteLine("Error: Monthly net income must be greater than zero.");
+                return;
+            }
+            if (Monthly_Living_Expenses < 0)
+            {
+                Console.WriteLine("Error: Monthly living expenses cannot be negative.");
+                return;
+            }
+            if (existingMonthly_Debt < 0)
+            {
+                Console.WriteLine("Error: Existing monthly debt payments cannot be negative.");
+                return;
+            }
+            if (requested_Amount <= 0)
+            {
+                Console.WriteLine("Error: Requested financing amount must be greater than zero.");
+                return;
+            }
+            if (duration_InMonths <= 0)
+            {
+                Console.WriteLine("Error: Financing duration must be greater than zero.");
+                return;
+            }
+            if (annualInterest_Rate < 0)
+            {
+                Console.WriteLine("Error: Annual interest rate cannot be negative.");
+                return;
+            }
 
         }
     }
