@@ -47,10 +47,16 @@ namespace Bank_ATM_System
             }
             //1.2 ATM Services
             decimal initialMoney = 15_000m;
+            int numberServes = 0;
+            decimal TodayWithdraw = 0m;
+            int notes200 = 20;
+            int notes100 = 30;
+          
+            decimal mnWithdraw = 100m, mxtodaywithdraw = 10000m, mxWithdraw = 5000m;
             while (true)
             {
-                int numberServes = 0;
                 bool check = true;
+
                 while (true)
                 {
                     if (check)
@@ -85,7 +91,66 @@ namespace Bank_ATM_System
                         Console.WriteLine($"Current Balance: {initialMoney} EGP");
                         break;
                     case 2:
+                        bool check_withdraw = true;
+                        while (true)
+                        {
+                            decimal remainingDaily = mxtodaywithdraw - TodayWithdraw;
+                            if (check_withdraw) Console.Write("Amount to withdraw: ");
+                            else Console.Write("Rejected: Invalid input. Please enter numbers only. ");
+                            string? withdraw = Console.ReadLine();
 
+                            if (IsDigit(withdraw) && decimal.TryParse(withdraw, out decimal withdrawMoney))
+                            {
+                                if (withdrawMoney % 100 != 0)
+                                {
+                                    Console.WriteLine("Rejected: Amount must be a multiple of 100 EGP.");
+                                    break;
+                                }
+                                if (withdrawMoney < mnWithdraw)
+                                {
+                                    Console.WriteLine($"Rejected: Minimum withdrawal is {mnWithdraw} EGP.");
+                                    break;
+                                }
+                                if (withdrawMoney > mxWithdraw)
+                                {
+                                    Console.WriteLine($"Rejected: Maximum withdrawal per transaction is {mxWithdraw} EGP.");
+                                    break;
+                                }
+                                if (withdrawMoney > remainingDaily)
+                                {
+                                    Console.WriteLine($"Rejected: Exceeds daily limit. Remaining today: {remainingDaily} EGP.");
+                                    break;
+                                }
+                                if (withdrawMoney > initialMoney)
+                                {
+                                    Console.WriteLine("Rejected: Insufficient balance.");
+                                    break;
+                                }
+                                int want200 = (int)(withdrawMoney / 200m);
+                                int use200 = Math.Min(want200, notes200);
+                                decimal totalmonay200 = use200 * 200m;
+                                decimal aftermoney200 = withdrawMoney - totalmonay200;
+                                int want100 = (int)(aftermoney200 / 100m);
+
+                                if (want100 > notes100)
+                                {
+                                    Console.WriteLine("Rejected: ATM cannot dispense the exact amount with available banknotes.");
+                                    break;
+                                }
+                                initialMoney -= withdrawMoney;
+                                TodayWithdraw += withdrawMoney;
+                                notes200 -= use200;
+                                notes100 -= want100;
+
+                                Console.WriteLine($"Take: {use200} x 200 , {want100} x 100 ");
+                                break;
+                            }
+                            else
+                            {
+                                check_withdraw = false;
+                            }
+                           
+                        }
                         break;
                     case 3:
 
