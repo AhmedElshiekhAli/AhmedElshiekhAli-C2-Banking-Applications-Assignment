@@ -51,7 +51,8 @@ namespace Bank_ATM_System
             decimal TodayWithdraw = 0m;
             int notes200 = 20;
             int notes100 = 30;
-          
+            decimal mxTodayDeposit = 20000m;
+            decimal TodayDeposit = 0m;
             decimal mnWithdraw = 100m, mxtodaywithdraw = 10000m, mxWithdraw = 5000m;
             while (true)
             {
@@ -91,6 +92,7 @@ namespace Bank_ATM_System
                         Console.WriteLine($"Current Balance: {initialMoney} EGP");
                         break;
                     case 2:
+                        // Withdraw
                         bool check_withdraw = true;
                         while (true)
                         {
@@ -153,7 +155,44 @@ namespace Bank_ATM_System
                         }
                         break;
                     case 3:
+                        //1.4 Cash Deposit
+                        Console.Write("How many notes do you want to deposit? ");
+                        string? deposit=Console.ReadLine();
+                        if(IsDigit(deposit)&&int.TryParse(deposit,out int number)&&number>0)
+                        {
+                            int cashDeposit200 = 0;
+                            int cashDeposit100 = 0;
+                            int rejectedNotes = 0;
+                            for (int i = 1; i <= number; i++)
+                            {
+                                Console.Write($"Enter note {i} value(100 or 200):");
+                                string? valuenotes=Console.ReadLine();
+                                if(!IsDigit(valuenotes)||!int.TryParse(valuenotes,out int valuenotesnumber)||(valuenotesnumber != 100&& valuenotesnumber!=200))
+                                {
+                                    Console.WriteLine("Rejected: Only 100 and 200 EGP notes are accepted.");
+                                    rejectedNotes++;
+                                    continue;
+                                }
 
+                                decimal currentmount = (cashDeposit200 * 200m) + (cashDeposit100 * 100m);
+                                if (TodayDeposit + currentmount + valuenotesnumber > mxTodayDeposit)
+                                {
+                                    Console.WriteLine("Rejected: Deposit limit of 20,000 EGP exceeded.");
+                                    break;
+                                }
+                                if (valuenotesnumber == 200) cashDeposit200++;
+                                else cashDeposit100++;
+                            }
+                            TodayDeposit += cashDeposit200 * 200 + cashDeposit100 * 100;
+                            initialMoney += TodayDeposit;
+                            notes200 += cashDeposit200;
+                            notes100+= cashDeposit100;
+                            Console.WriteLine($"Deposit successful: {TodayDeposit} EGP ({cashDeposit200} x 200, {cashDeposit100} x 100) | Rejected notes: {rejectedNotes}");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Rejected: Please enter a valid number of notes.");
+                        }
                         break;
                 }
 
