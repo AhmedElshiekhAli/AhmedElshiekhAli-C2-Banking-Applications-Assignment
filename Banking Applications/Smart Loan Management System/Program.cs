@@ -164,12 +164,8 @@ namespace Smart_Loan_Management_System
             decimal totalInterest = (requested_Amount * annualInterest_Rate * duration_InMonths) / 12m;
             decimal totalRepayment = totalInterest + requested_Amount;
             decimal monthlyInstallment = totalRepayment / duration_InMonths;
-            //Reducing Balance
-            // افترض هنا إن annualInterest_Rate داخلة كنسبة مئوية (مثلاً 18) ولم تُقسم على 100 من قبل
             decimal annualRateDecimal = annualInterest_Rate / 100m;
             decimal monthlyRate = annualRateDecimal / 12m;
-
-            // 1) Flat Interest
             decimal flatTotalInterest = Math.Round(
                 (requested_Amount * annualRateDecimal * duration_InMonths) / 12m,
                 2,
@@ -185,7 +181,6 @@ namespace Smart_Loan_Management_System
                 2,
                 MidpointRounding.AwayFromZero
             );
-
             // 2) Reducing Balance
             decimal reducingMonthlyInstallment;
             decimal reducingTotalInterest = 0m;
