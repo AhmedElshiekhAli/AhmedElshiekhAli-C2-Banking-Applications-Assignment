@@ -241,12 +241,7 @@ namespace Smart_Loan_Management_System
             decimal monthlyDiff = Math.Abs(flatMonthlyInstallment - reducingMonthlyInstallment);
             decimal interestDiff = Math.Abs(flatTotalInterest - reducingTotalInterest);
             decimal totalDiff = Math.Abs(flatTotalRepayment - reducingTotalRepayment);
-            Console.WriteLine(flatTotalInterest.ToString("N2"));
-            Console.WriteLine(flatTotalRepayment.ToString("N2"));
-            Console.WriteLine(flatMonthlyInstallment.ToString("N2"));
-            Console.WriteLine(reducingMonthlyInstallment.ToString("N2"));
-            Console.WriteLine(reducingTotalInterest.ToString("N2"));
-            Console.WriteLine(reducingTotalRepayment.ToString("N2"));
+            
         }
     }
 }
