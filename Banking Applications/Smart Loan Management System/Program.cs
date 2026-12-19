@@ -204,8 +204,64 @@ namespace Smart_Loan_Management_System
                 decimal rawPayment = requestedAmount * (monthlyRate * factorDecimal) / (factorDecimal - 1m);
                 reducingMonthlyInstallment = Math.Round(rawPayment, 2, MidpointRounding.AwayFromZero);
             }
+            List<RepaymentRow> schedule = new();
+            decimal opening = requestedAmount;
+            decimal reducingTotalInterest = 0m;
+            int anchorDay = applicationDate.Day;
 
-            
+            for (int month = 1; month <= durationInMonths; month++)
+            {
+                DateOnly baseMonth = applicationDate.AddMonths(month);
+                int daysInMonth = DateTime.DaysInMonth(baseMonth.Year, baseMonth.Month);
+                DateOnly dueDate = new(baseMonth.Year, baseMonth.Month, Math.Min(anchorDay, daysInMonth));
+
+                decimal interest = Math.Round(opening * monthlyRate, 2, MidpointRounding.AwayFromZero);
+                reducingTotalInterest += interest;
+
+                decimal payment;
+                decimal principal;
+                decimal closing;
+
+                if (month == durationInMonths)
+                {
+                    principal = opening;
+                    payment = Math.Round(opening + interest, 2, MidpointRounding.AwayFromZero);
+                    closing = 0.00m;
+                }
+                else
+                {
+                    payment = reducingMonthlyInstallment;
+                    principal = Math.Round(payment - interest, 2, MidpointRounding.AwayFromZero);
+                    closing = Math.Round(opening - principal, 2, MidpointRounding.AwayFromZero);
+                }
+
+                schedule.Add(new RepaymentRow(month, dueDate, opening, payment, interest, principal, closing));
+                opening = closing;
+            }
+
+            decimal reducingTotalRepayment = Math.Round(
+                requestedAmount + reducingTotalInterest,
+                2,
+                MidpointRounding.AwayFromZero
+            );
+
+            decimal monthlyDiff = Math.Abs(flatMonthlyInstallment - reducingMonthlyInstallment);
+            decimal interestDiff = Math.Abs(flatTotalInterest - reducingTotalInterest);
+            decimal totalDiff = Math.Abs(flatTotalRepayment - reducingTotalRepayment);
+
+            string lowerTotalCostPlan = flatTotalRepayment == reducingTotalRepayment
+                ? "Same Total Cost"
+                : (reducingTotalRepayment < flatTotalRepayment ? "Reducing Balance" : "Flat Interest");
+
+            // Task 5: Financial Position (uses Reducing Balance installment)
+            decimal disposableIncomeBefore = monthlyNetIncome - monthlyLivingExpenses;
+            decimal currentDtiPercent = (existingMonthlyDebt / monthlyNetIncome) * 100m;
+            decimal totalDebtAfter = existingMonthlyDebt + reducingMonthlyInstallment;
+            decimal updatedDtiPercent = (totalDebtAfter / monthlyNetIncome) * 100m;
+            decimal remainingIncome = monthlyNetIncome - monthlyLivingExpenses - totalDebtAfter;
+
+            // Task 6: Eligibility & Risk Assessment
+
         }
     }
 }
