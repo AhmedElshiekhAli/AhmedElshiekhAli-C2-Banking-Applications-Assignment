@@ -10,10 +10,10 @@ namespace Smart_Loan_Management_System
         }
         public static DateOnly Date(string? s)
         {
-            bool vaild=DateOnly.TryParseExact(s,"dd/MM/yyyy", CultureInfo.InvariantCulture,DateTimeStyles.None, out DateOnly applicationDate);
+            bool vaild = DateOnly.TryParseExact(s, "dd/MM/yyyy", out DateOnly applicationDate);
             return applicationDate;
         }
-        public static  string Formating(string fullName)
+        public static string Formating(string fullName)
         {
             fullName = fullName.Trim();
             string[] test = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -30,25 +30,25 @@ namespace Smart_Loan_Management_System
         {
             // task 1 Read Variable
             Console.Write("Application Date: ");
-            string? applicationDate=Console.ReadLine();
-            DateOnly Application_Date= Date(applicationDate);
+            string? applicationDate = Console.ReadLine();
+            DateOnly Application_Date = Date(applicationDate);
             Console.Write("Full Name: ");
-            string? fullName=Console.ReadLine();
+            string? fullName = Console.ReadLine();
             Console.Write("National ID: ");
-            string? nationalId=Console.ReadLine();
+            string? nationalId = Console.ReadLine();
             Console.Write("Email: ");
-            string? email=Console.ReadLine();
+            string? email = Console.ReadLine();
             Console.Write("Date of birth: ");
-            string? dateOfbirth=Console.ReadLine();
-            DateOnly dateOfBirthDateOnly= Date(dateOfbirth);
+            string? dateOfbirth = Console.ReadLine();
+            DateOnly dateOfBirthDateOnly = Date(dateOfbirth);
             Console.Write("Employment start date: ");
-            string? Employmentstartdate=Console.ReadLine();
+            string? Employmentstartdate = Console.ReadLine();
             DateOnly Employmentstart_date = Date(Employmentstartdate);
             Console.Write("Monthly net income: ");
-            string? MonthlyNetIncome=Console.ReadLine();
+            string? MonthlyNetIncome = Console.ReadLine();
             decimal.TryParse(MonthlyNetIncome, out decimal MonthlyNet_Income);
             Console.Write("Monthly living expenses: ");
-            string? MonthlyLivingExpenses=Console.ReadLine();
+            string? MonthlyLivingExpenses = Console.ReadLine();
             decimal.TryParse(MonthlyLivingExpenses, out decimal Monthly_Living_Expenses);
             Console.Write("Existing monthly debt");
             Console.Write("Existing monthly debt: ");
@@ -63,23 +63,24 @@ namespace Smart_Loan_Management_System
             Console.Write("Annual interest rate: ");
             string? annualInterestRate = Console.ReadLine();
             decimal.TryParse(annualInterestRate, out decimal annualInterest_Rate);
+            annualInterest_Rate /= 100m;
             //validation
             if (nationalId?.Length != 14 || !nationalId.All(char.IsDigit))
             {
                 Console.WriteLine("Error: National identification number must contain exactly 14 digits.");
                 return;
             }
-            if(Application_Date < dateOfBirthDateOnly)
+            if (Application_Date < dateOfBirthDateOnly)
             {
                 Console.WriteLine("Error: Date of birth cannot be in the future.");
                 return;
             }
-            if(Employmentstart_date> Application_Date)
+            if (Employmentstart_date > Application_Date)
             {
                 Console.WriteLine("Error: Employment start date cannot be in the future.");
                 return;
             }
-            if(Employmentstart_date< dateOfBirthDateOnly)
+            if (Employmentstart_date < dateOfBirthDateOnly)
             {
                 Console.WriteLine("Error: Employment start date cannot be earlier than the date of birth.");
                 return;
@@ -129,7 +130,7 @@ namespace Smart_Loan_Management_System
                 return;
             }
             string newemail = email.Trim();
-            newemail=newemail.ToLower();
+            newemail = newemail.ToLower();
             // nationalId
             if (!IsDigit(nationalId))
             {
@@ -145,21 +146,107 @@ namespace Smart_Loan_Management_System
             customarReference += Application_Date.Day;
             customarReference += "-";
             customarReference += nationalId.Substring(10, 4);
-           //Age
+            //Age
             var Age = Application_Date.Year - dateOfBirthDateOnly.Year;
-            if (Application_Date.Month < dateOfBirthDateOnly.Month|| Application_Date.Month == dateOfBirthDateOnly.Month&&Application_Date.Day<dateOfBirthDateOnly.Day)
+            if (Application_Date.Month < dateOfBirthDateOnly.Month || Application_Date.Month == dateOfBirthDateOnly.Month && Application_Date.Day < dateOfBirthDateOnly.Day)
             {
                 Age--;
             }
             //Employment Duration
-            int difyear = (Application_Date.Year - Employmentstart_date.Year)*12;
+            int difyear = (Application_Date.Year - Employmentstart_date.Year) * 12;
             int difmonth = Application_Date.Month - Employmentstart_date.Month;
             int totalmonth = difmonth + difyear;
             if (Employmentstart_date.Day > Application_Date.Day)
             {
                 totalmonth--;
             }
-            
+            //Flat Interest
+            decimal totalInterest = (requested_Amount * annualInterest_Rate * duration_InMonths) / 12m;
+            decimal totalRepayment = totalInterest + requested_Amount;
+            decimal monthlyInstallment = totalRepayment / duration_InMonths;
+            //Reducing Balance
+            // افترض هنا إن annualInterest_Rate داخلة كنسبة مئوية (مثلاً 18) ولم تُقسم على 100 من قبل
+            decimal annualRateDecimal = annualInterest_Rate / 100m;
+            decimal monthlyRate = annualRateDecimal / 12m;
+
+            // 1) Flat Interest
+            decimal flatTotalInterest = Math.Round(
+                (requested_Amount * annualRateDecimal * duration_InMonths) / 12m,
+                2,
+                MidpointRounding.AwayFromZero
+            );
+            decimal flatTotalRepayment = Math.Round(
+                requested_Amount + flatTotalInterest,
+                2,
+                MidpointRounding.AwayFromZero
+            );
+            decimal flatMonthlyInstallment = Math.Round(
+                flatTotalRepayment / duration_InMonths,
+                2,
+                MidpointRounding.AwayFromZero
+            );
+
+            // 2) Reducing Balance
+            decimal reducingMonthlyInstallment;
+            decimal reducingTotalInterest = 0m;
+            decimal remainingBalance = requested_Amount;
+            if (annualInterest_Rate == 0m)
+            {
+                reducingMonthlyInstallment = Math.Round(
+                    requested_Amount / duration_InMonths,
+                    2,
+                    MidpointRounding.AwayFromZero
+                );
+
+                for (int month = 1; month <= duration_InMonths; month++)
+                {
+                    decimal principalForMonth = (month == duration_InMonths)
+                        ? remainingBalance
+                        : Math.Min(reducingMonthlyInstallment, remainingBalance);
+
+                    remainingBalance -= principalForMonth;
+                }
+            }
+            else
+            {
+                double factor = Math.Pow((double)(1m + monthlyRate), duration_InMonths);
+                decimal factorDecimal = (decimal)factor;
+
+                decimal rawPayment = requested_Amount * (monthlyRate * factorDecimal) / (factorDecimal - 1m);
+                reducingMonthlyInstallment = Math.Round(rawPayment, 2, MidpointRounding.AwayFromZero);
+
+                for (int month = 1; month <= duration_InMonths; month++)
+                {
+                    decimal interestForMonth = Math.Round(
+                        remainingBalance * monthlyRate,
+                        2,
+                        MidpointRounding.AwayFromZero
+                    );
+                    reducingTotalInterest += interestForMonth;
+
+                    decimal principalForMonth = reducingMonthlyInstallment - interestForMonth;
+                    if (month == duration_InMonths || principalForMonth > remainingBalance)
+                    {
+                        principalForMonth = remainingBalance;
+                    }
+
+                    remainingBalance -= principalForMonth;
+                }
+            }
+            decimal reducingTotalRepayment = Math.Round(
+                requested_Amount + reducingTotalInterest,
+                2,
+                MidpointRounding.AwayFromZero
+            );
+            decimal monthlyDiff = Math.Abs(flatMonthlyInstallment - reducingMonthlyInstallment);
+            decimal interestDiff = Math.Abs(flatTotalInterest - reducingTotalInterest);
+            decimal totalDiff = Math.Abs(flatTotalRepayment - reducingTotalRepayment);
+            Console.WriteLine(flatTotalInterest.ToString("N2"));
+            Console.WriteLine(flatTotalRepayment.ToString("N2"));
+            Console.WriteLine(flatMonthlyInstallment.ToString("N2"));
+            Console.WriteLine(reducingMonthlyInstallment.ToString("N2"));
+            Console.WriteLine(reducingTotalInterest.ToString("N2"));
+            Console.WriteLine(reducingTotalRepayment.ToString("N2"));
         }
     }
 }
