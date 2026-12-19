@@ -4,18 +4,34 @@ namespace Smart_Loan_Management_System
 {
     internal class Program
     {
-       
+        static bool IsDigit(string? S)
+        {
+            return !String.IsNullOrWhiteSpace(S) && S.All(char.IsDigit);
+        }
         public static DateOnly Date(string? s)
         {
             bool vaild=DateOnly.TryParseExact(s,"dd/MM/yyyy", CultureInfo.InvariantCulture,DateTimeStyles.None, out DateOnly applicationDate);
             return applicationDate;
+        }
+        public static  string Formating(string fullName)
+        {
+            fullName = fullName.Trim();
+            string[] test = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < test.Length; i++)
+            {
+                string testidx = test[i];
+                string testindex = char.ToUpper(testidx[0]) + testidx.Substring(1);
+                test[i] = testindex;
+            }
+            fullName = String.Join(' ', test);
+            return fullName;
         }
         static void Main(string[] args)
         {
             // task 1 Read Variable
             Console.Write("Application Date: ");
             string? applicationDate=Console.ReadLine();
-            DateOnly Application= Date(applicationDate);
+            DateOnly Application_Date= Date(applicationDate);
             Console.Write("Full Name: ");
             string? fullName=Console.ReadLine();
             Console.Write("National ID: ");
@@ -53,12 +69,12 @@ namespace Smart_Loan_Management_System
                 Console.WriteLine("Error: National identification number must contain exactly 14 digits.");
                 return;
             }
-            if(Application<dateOfBirthDateOnly)
+            if(Application_Date < dateOfBirthDateOnly)
             {
                 Console.WriteLine("Error: Date of birth cannot be in the future.");
                 return;
             }
-            if(Employmentstart_date> Application)
+            if(Employmentstart_date> Application_Date)
             {
                 Console.WriteLine("Error: Employment start date cannot be in the future.");
                 return;
@@ -98,7 +114,52 @@ namespace Smart_Loan_Management_System
                 Console.WriteLine("Error: Annual interest rate cannot be negative.");
                 return;
             }
-
+            //task 3 
+            // fullname
+            if (String.IsNullOrWhiteSpace(fullName))
+            {
+                Console.WriteLine("Name is required");
+                return;
+            }
+            string newFullName = Formating(fullName);
+            //email
+            if (String.IsNullOrWhiteSpace(email))
+            {
+                Console.WriteLine("Email is Required");
+                return;
+            }
+            string newemail = email.Trim();
+            newemail=newemail.ToLower();
+            // nationalId
+            if (!IsDigit(nationalId))
+            {
+                Console.WriteLine("National ID require");
+                return;
+            }
+            string newNationalId = "**********";
+            newNationalId += nationalId.Substring(10, 4);
+            // Customer Reference
+            string customarReference = "LN-";
+            customarReference += Application_Date.Year;
+            customarReference += Application_Date.Month;
+            customarReference += Application_Date.Day;
+            customarReference += "-";
+            customarReference += nationalId.Substring(10, 4);
+           //Age
+            var Age = Application_Date.Year - dateOfBirthDateOnly.Year;
+            if (Application_Date.Month < dateOfBirthDateOnly.Month|| Application_Date.Month == dateOfBirthDateOnly.Month&&Application_Date.Day<dateOfBirthDateOnly.Day)
+            {
+                Age--;
+            }
+            //Employment Duration
+            int difyear = (Application_Date.Year - Employmentstart_date.Year)*12;
+            int difmonth = Application_Date.Month - Employmentstart_date.Month;
+            int totalmonth = difmonth + difyear;
+            if (Employmentstart_date.Day > Application_Date.Day)
+            {
+                totalmonth--;
+            }
+            
         }
     }
 }
