@@ -261,7 +261,30 @@ namespace Smart_Loan_Management_System
             decimal remainingIncome = monthlyNetIncome - monthlyLivingExpenses - totalDebtAfter;
 
             // Task 6: Eligibility & Risk Assessment
+            List<string> rejectionReasons = new();
 
+            if (age < 21 || age > 60)
+                rejectionReasons.Add("Customer age must be between 21 and 60 years.");
+            if (monthlyNetIncome < 5000m)
+                rejectionReasons.Add("Monthly net income must be at least 5,000.00 EGP.");
+            if (employmentMonths < 6)
+                rejectionReasons.Add("Employment duration must be at least 6 completed months.");
+            if (durationInMonths < 6 || durationInMonths > 60)
+                rejectionReasons.Add("Financing duration must be between 6 and 60 months.");
+            if (requestedAmount > 500000m)
+                rejectionReasons.Add("Requested financing amount must not exceed 500,000.00 EGP.");
+            if (updatedDtiPercent > 40m)
+                rejectionReasons.Add("Updated debt-to-income ratio must not exceed 40.00%.");
+            if (remainingIncome < 2000m)
+                rejectionReasons.Add("Remaining monthly income must be at least 2,000.00 EGP.");
+
+            string riskLevel = updatedDtiPercent <= 20m ? "Low Risk"
+                : updatedDtiPercent <= 30m ? "Medium Risk"
+                : updatedDtiPercent <= 40m ? "High Risk"
+                : "Unacceptable Risk";
+
+            bool isApproved = rejectionReasons.Count == 0;
+            string decision = isApproved ? "APPROVED" : "REJECTED";
         }
     }
 }
