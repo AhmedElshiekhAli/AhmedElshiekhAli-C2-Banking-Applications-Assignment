@@ -285,6 +285,84 @@ namespace Smart_Loan_Management_System
 
             bool isApproved = rejectionReasons.Count == 0;
             string decision = isApproved ? "APPROVED" : "REJECTED";
+            string line = new('=', 94);
+            string sep = new('-', 94);
+
+            Console.WriteLine(line);
+            Console.WriteLine("                       SMART LOAN MANAGEMENT SYSTEM - FINANCING REPORT");
+            Console.WriteLine(line);
+            Console.WriteLine($"{"Customer Reference",-38}: {customerReference}");
+            Console.WriteLine($"{"Application Date",-38}: {applicationDate.ToString("dd/MM/yyyy", Inv)}");
+            Console.WriteLine(sep);
+
+            Console.WriteLine("CUSTOMER PROFILE");
+            Console.WriteLine($"{"Full Name",-38}: {cleanedFullName}");
+            Console.WriteLine($"{"National ID",-38}: {maskedNationalId}");
+            Console.WriteLine($"{"Email",-38}: {cleanedEmail}");
+            Console.WriteLine($"{"Email Provider",-38}: {emailProvider}");
+            Console.WriteLine($"{"Date of Birth",-38}: {dateOfBirth.ToString("dd/MM/yyyy", Inv)}");
+            Console.WriteLine($"{"Age",-38}: {age} years");
+            Console.WriteLine($"{"Employment Start Date",-38}: {employmentStartDate.ToString("dd/MM/yyyy", Inv)}");
+            Console.WriteLine($"{"Employment Duration",-38}: {employmentMonths} months");
+            Console.WriteLine(sep);
+
+            Console.WriteLine("REQUESTED FINANCING");
+            Console.WriteLine($"{"Financing Amount",-38}: {requestedAmount.ToString("N2", Inv)} EGP");
+            Console.WriteLine($"{"Financing Duration",-38}: {durationInMonths} months");
+            Console.WriteLine($"{"Annual Interest Rate",-38}: {annualInterestRateInput.ToString("N2", Inv)}%");
+            Console.WriteLine(sep);
+
+            Console.WriteLine("FINANCIAL POSITION");
+            Console.WriteLine($"{"Monthly Net Income",-38}: {monthlyNetIncome.ToString("N2", Inv)} EGP");
+            Console.WriteLine($"{"Monthly Living Expenses",-38}: {monthlyLivingExpenses.ToString("N2", Inv)} EGP");
+            Console.WriteLine($"{"Existing Monthly Debt Payments",-38}: {existingMonthlyDebt.ToString("N2", Inv)} EGP");
+            Console.WriteLine($"{"Disposable Income Before Financing",-38}: {disposableIncomeBefore.ToString("N2", Inv)} EGP");
+            Console.WriteLine($"{"Current Debt-to-Income Ratio",-38}: {currentDtiPercent.ToString("N2", Inv)}%");
+            Console.WriteLine($"{"Total Monthly Debt After Financing",-38}: {totalDebtAfter.ToString("N2", Inv)} EGP");
+            Console.WriteLine($"{"Updated Debt-to-Income Ratio",-38}: {updatedDtiPercent.ToString("N2", Inv)}%");
+            Console.WriteLine($"{"Remaining Monthly Income",-38}: {remainingIncome.ToString("N2", Inv)} EGP");
+            Console.WriteLine(sep);
+
+            Console.WriteLine("FINANCING PLANS COMPARISON");
+            Console.WriteLine($"{"EGP",-31}{"Flat Interest",18}{"Reducing Balance",22}{"Difference",23}");
+            Console.WriteLine($"{"Monthly Installment",-35}{flatMonthlyInstallment.ToString("N2", Inv),14}{reducingMonthlyInstallment.ToString("N2", Inv),22}{monthlyDiff.ToString("N2", Inv),23}");
+            Console.WriteLine($"{"Total Interest",-35}{flatTotalInterest.ToString("N2", Inv),14}{reducingTotalInterest.ToString("N2", Inv),22}{interestDiff.ToString("N2", Inv),23}");
+            Console.WriteLine($"{"Total Repayment",-35}{flatTotalRepayment.ToString("N2", Inv),14}{reducingTotalRepayment.ToString("N2", Inv),22}{totalDiff.ToString("N2", Inv),23}");
+            Console.WriteLine($"{"Lower Total Cost",-38}: {lowerTotalCostPlan}");
+            Console.WriteLine(sep);
+
+            Console.WriteLine("RISK AND ELIGIBILITY");
+            Console.WriteLine($"{"Risk Classification",-38}: {riskLevel}");
+            Console.WriteLine($"{"Application Decision",-38}: {decision}");
+
+            if (!isApproved)
+            {
+                Console.WriteLine("Rejection Reasons:");
+                foreach (string reason in rejectionReasons)
+                    Console.WriteLine($"- {reason}");
+            }
+            else
+            {
+                Console.WriteLine($"{"First Payment Date",-38}: {schedule[0].DueDate.ToString("dd/MM/yyyy", Inv)}");
+                Console.WriteLine($"{"Final Payment Date",-38}: {schedule[^1].DueDate.ToString("dd/MM/yyyy", Inv)}");
+                Console.WriteLine(sep);
+
+                Console.WriteLine("MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP)");
+                Console.WriteLine($"{"No.",3}  {"Due Date",-10}  {"Opening Balance",17}  {"Payment",12}  {"Interest",10}  {"Principal",11}  {"Closing Balance",15}");
+                foreach (RepaymentRow row in schedule)
+                {
+                    Console.WriteLine(
+                        $"{row.Month,3}  {row.DueDate.ToString("dd/MM/yyyy", Inv),-10}  " +
+                        $"{row.OpeningBalance.ToString("N2", Inv),17}  " +
+                        $"{row.Payment.ToString("N2", Inv),12}  " +
+                        $"{row.Interest.ToString("N2", Inv),10}  " +
+                        $"{row.Principal.ToString("N2", Inv),11}  " +
+                        $"{row.ClosingBalance.ToString("N2", Inv),15}"
+                    );
+                }
+            }
+
+            Console.WriteLine(line);
         }
     }
 }
