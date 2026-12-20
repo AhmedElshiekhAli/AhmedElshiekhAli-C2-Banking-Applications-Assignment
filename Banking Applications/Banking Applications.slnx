@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="../.gitignore" />
+    <File Path="../README.md" />
+    <File Path="Linkedin.md" />
+  </Folder>
+  <Project Path="Bank ATM System/Bank ATM System.csproj" />
+  <Project Path="Smart Loan Management System/Smart Loan Management System.csproj" />
+</Solution>
